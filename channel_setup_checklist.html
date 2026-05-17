@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kids Channel Setup Checklist</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f2;
+    --bg3: #f0ede6;
+    --text: #1a1a1a;
+    --text2: #666;
+    --text3: #999;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --check: #1D9E75;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --bg2: #2c2c2e;
+      --bg3: #3a3a3c;
+      --text: #f2f2f7;
+      --text2: #adadb8;
+      --text3: #636366;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; padding: 24px 16px 48px; }
+  .container { max-width: 720px; margin: 0 auto; }
+  .header { background: var(--bg); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .header-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--bg2); border-radius: var(--radius-sm); padding: 10px 12px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .progress-wrap { margin-bottom: 6px; }
+  .progress-bar { height: 7px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--check); border-radius: 4px; transition: width 0.35s ease; }
+  .progress-label { font-size: 12px; color: var(--text2); margin-top: 5px; }
+  .reset-btn { font-size: 12px; color: var(--text3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 12px; background: transparent; cursor: pointer; }
+  .reset-btn:hover { background: var(--bg2); }
+
+  .phase { margin-bottom: 12px; background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+  .phase-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+  .phase-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .phase-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .phase-badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .phase-arrow { font-size: 12px; color: var(--text3); transition: transform 0.2s; }
+  .phase-arrow.closed { transform: rotate(-90deg); }
+  .tasks { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 3px; }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.12s; }
+  .task:hover { background: var(--bg2); }
+  .task.done .task-text { text-decoration: line-through; color: var(--text3); }
+  .task.done { opacity: 0.65; }
+  .cb { width: 19px; height: 19px; border-radius: 5px; border: 1.5px solid var(--border2); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .cb.on { background: var(--check); border-color: var(--check); }
+  .cb svg { display: none; }
+  .cb.on svg { display: block; }
+  .task-body { flex: 1; }
+  .task-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .task-note { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.55; display: none; }
+  .task-tags { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 20px; }
+  .tag-yt { background: #FCEBEB; color: #791F1F; }
+  .tag-ig { background: #FBEAF0; color: #72243E; }
+  .tag-both { background: #EEEDFE; color: #3C3489; }
+  .tag-canva { background: #FAEEDA; color: #633806; }
+  .tag-claude { background: #E1F5EE; color: #085041; }
+  .tag-free { background: #EAF3DE; color: #27500A; }
+  .expand-note { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .task:hover .expand-note { color: var(--text2); }
+
+  /* Phase colours */
+  .ph1 .phase-dot { background: #1D9E75; }
+  .ph1 .phase-name { color: #085041; }
+  .ph1 .phase-badge { background: #E1F5EE; color: #085041; }
+  .ph2 .phase-dot { background: #534AB7; }
+  .ph2 .phase-name { color: #3C3489; }
+  .ph2 .phase-badge { background: #EEEDFE; color: #3C3489; }
+  .ph3 .phase-dot { background: #993556; }
+  .ph3 .phase-name { color: #72243E; }
+  .ph3 .phase-badge { background: #FBEAF0; color: #72243E; }
+  .ph4 .phase-dot { background: #BA7517; }
+  .ph4 .phase-name { color: #633806; }
+  .ph4 .phase-badge { background: #FAEEDA; color: #633806; }
+  .ph5 .phase-dot { background: #185FA5; }
+  .ph5 .phase-name { color: #0C447C; }
+  .ph5 .phase-badge { background: #E6F1FB; color: #0C447C; }
+
+  @media(prefers-color-scheme:dark){
+    .tag-yt{background:#4a1515;color:#f7a0a0;}
+    .tag-ig{background:#3d1528;color:#f4a0c8;}
+    .tag-both{background:#252060;color:#b0aaee;}
+    .tag-canva{background:#3d2500;color:#f7c070;}
+    .tag-claude{background:#083020;color:#60d4a0;}
+    .tag-free{background:#1a3010;color:#90d060;}
+    .ph1 .phase-name{color:#3DD4A0;}
+    .ph1 .phase-badge{background:#083020;color:#3DD4A0;}
+    .ph2 .phase-name{color:#9B96EE;}
+    .ph2 .phase-badge{background:#1a1760;color:#9B96EE;}
+    .ph3 .phase-name{color:#EE80B0;}
+    .ph3 .phase-badge{background:#3d1030;color:#EE80B0;}
+    .ph4 .phase-name{color:#EEC060;}
+    .ph4 .phase-badge{background:#3d2000;color:#EEC060;}
+    .ph5 .phase-name{color:#70B8F8;}
+    .ph5 .phase-badge{background:#091f40;color:#70B8F8;}
+  }
+
+  .saved-toast { position: fixed; bottom: 20px; right: 20px; background: var(--check); color: white; font-size: 13px; padding: 8px 16px; border-radius: 20px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .saved-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-title">Kids Channel Setup Checklist</div>
+        <div class="header-sub">YouTube + Instagram — from zero to launch-ready</div>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">Reset all</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" id="done-count">0</div><div class="stat-lbl">Completed</div></div>
+      <div class="stat"><div class="stat-num" id="left-count">42</div><div class="stat-lbl">Remaining</div></div>
+      <div class="stat"><div class="stat-num" id="pct-count">0%</div><div class="stat-lbl">Done</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">0 of 42 tasks complete</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase ph1">
+    <div class="phase-header" onclick="togglePhase('ph1')">
+      <div class="phase-dot"></div>
+      <div class="phase-name">Phase 1 — Before you create any account</div>
+      <span class="phase-badge" id="ph1-badge">0 / 8</span>
+      <span class="phase-arrow" id="ph1-arrow">▼</span>
+    </div>
+    <div class="tasks" id="ph1-tasks">
+
+      <div class="task" onclick="toggleTask(this,'t1')" id="row-t1">
+        <div class="cb" id="cb-t1"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Decide your channel name</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Ask Claude: "Give me 10 creative, warm channel name ideas for a kids animated moral stories YouTube channel. Short, memorable, safe for children." Pick one that is available on both YouTube and Instagram as the same handle.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t2')" id="row-t2">
+        <div class="cb" id="cb-t2"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Check name availability on both platforms</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span></div>
+          <div class="task-note">Go to youtube.com and instagram.com and search your chosen name. Confirm it is not taken. Keep your top 3 name choices ready in case your first pick is gone.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t3')" id="row-t3">
+        <div class="cb" id="cb-t3"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create a dedicated Gmail account for the channel</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Go to gmail.com → Create account. Use your channel name in the email (e.g. storieswithsunny@gmail.com). Do NOT use your personal email. Write down the password somewhere safe.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t4')" id="row-t4">
+        <div class="cb" id="cb-t4"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Write your channel bio and description</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Ask Claude: "Write a warm YouTube channel description for a kids animated moral stories channel called [your name]. Under 200 words. Mention fun stories, moral values, ages 3–10, safe for kids. End with a subscribe call to action."</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t5')" id="row-t5">
+        <div class="cb" id="cb-t5"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Choose your colour palette (3 colours)</div>
+          <div class="task-tags"><span class="tag tag-canva">Canva</span></div>
+          <div class="task-note">Go to canva.com → search "kids colour palette". Pick 3 soft warm colours. Good options: warm yellow + sky blue + leaf green, or peach + mint + soft purple. Note down the hex codes — use them on everything.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t6')" id="row-t6">
+        <div class="cb" id="cb-t6"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Design your channel logo</div>
+          <div class="task-tags"><span class="tag tag-canva">Canva</span><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Canva → New design → Logo → search "kids cartoon logo" in templates. Swap in your name and colours. Keep it simple. Export as PNG with transparent background at 800×800px.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t7')" id="row-t7">
+        <div class="cb" id="cb-t7"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Design your YouTube channel banner</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span><span class="tag tag-canva">Canva</span></div>
+          <div class="task-note">Canva → New design → search "YouTube channel art" → filter Kids. Add channel name and tagline. Export at 2560×1440px. Canva has a preset size for this — use it.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t8')" id="row-t8">
+        <div class="cb" id="cb-t8"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Write a short Instagram bio (under 150 characters)</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Ask Claude: "Write an Instagram bio under 150 characters for a kids moral stories animation channel. Include animated stories, moral values, ages 3–10. Add one emoji." Example: "Animated moral stories for little hearts. Kindness, honesty and courage — one tale at a time."</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase ph2">
+    <div class="phase-header" onclick="togglePhase('ph2')">
+      <div class="phase-dot"></div>
+      <div class="phase-name">Phase 2 — Create your YouTube channel</div>
+      <span class="phase-badge" id="ph2-badge">0 / 10</span>
+      <span class="phase-arrow" id="ph2-arrow">▼</span>
+    </div>
+    <div class="tasks" id="ph2-tasks">
+
+      <div class="task" onclick="toggleTask(this,'t9')" id="row-t9">
+        <div class="cb" id="cb-t9"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Sign in to YouTube with your new channel Gmail</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">Go to youtube.com → click Sign In (top right) → sign in with your new channel Gmail. Critical: do not use your personal Google account.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t10')" id="row-t10">
+        <div class="cb" id="cb-t10"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create your YouTube channel with a custom name</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">Click your profile picture → "Create a channel" → Choose "Use a custom name" → Type your channel name exactly → click Create.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t11')" id="row-t11">
+        <div class="cb" id="cb-t11"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Upload logo as YouTube profile picture</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Branding → Profile picture → Upload your 800×800 logo PNG → crop to circle → Save.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t12')" id="row-t12">
+        <div class="cb" id="cb-t12"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Upload your YouTube channel banner</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Branding → Banner image → Upload your 2560×1440px banner → Save. Check the desktop AND mobile preview before saving.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t13')" id="row-t13">
+        <div class="cb" id="cb-t13"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add your channel description</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Basic info → Description → Paste your Claude-written description. Include keywords like "kids moral stories", "animated stories for children", "bedtime stories with lessons" in the first 2 sentences.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t14')" id="row-t14">
+        <div class="cb" id="cb-t14"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add your Instagram link to the channel</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Basic info → Links → Add your Instagram page URL. One link appears on your banner image.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t15')" id="row-t15">
+        <div class="cb" id="cb-t15"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create 4 playlists and add them as channel sections</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Layout → Add section → Single playlist. Create: "Kindness Stories", "Honesty Stories", "Friendship Stories", "Bedtime Stories". You will fill them with videos later — the structure matters now.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t16')" id="row-t16">
+        <div class="cb" id="cb-t16"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Set channel audience to "Made for Kids" (COPPA)</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Settings → Channel → Advanced settings → Audience → select "Yes, set this channel as made for kids always." This is legally required for children's content and builds parent trust.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t17')" id="row-t17">
+        <div class="cb" id="cb-t17"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add a channel watermark (subscribe button)</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Customisation → Branding → Video watermark → Upload your logo PNG at 150×150px → Set display to "End of video" → Save. This small logo appears on all videos.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t18')" id="row-t18">
+        <div class="cb" id="cb-t18"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Install VidIQ Chrome extension for YouTube SEO</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Go to vidiq.com → Install for Chrome → Add to browser. Once installed, go back to YouTube — you will now see keyword scores and SEO data next to every video. Use this for every title and tag you write.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase ph3">
+    <div class="phase-header" onclick="togglePhase('ph3')">
+      <div class="phase-dot"></div>
+      <div class="phase-name">Phase 3 — Create your Instagram account</div>
+      <span class="phase-badge" id="ph3-badge">0 / 9</span>
+      <span class="phase-arrow" id="ph3-arrow">▼</span>
+    </div>
+    <div class="tasks" id="ph3-tasks">
+
+      <div class="task" onclick="toggleTask(this,'t19')" id="row-t19">
+        <div class="cb" id="cb-t19"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Download the Instagram app on your phone</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Account setup works best on mobile. Download from the App Store (iPhone) or Google Play (Android).</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t20')" id="row-t20">
+        <div class="cb" id="cb-t20"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create a new Instagram account</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Open Instagram → "Create new account" → Sign up with your channel Gmail → Enter your channel name as full name → Choose your handle (same as YouTube, all lowercase, underscores if needed e.g. @storieswithsunny).</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t21')" id="row-t21">
+        <div class="cb" id="cb-t21"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Switch to a Professional (Creator) account</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Profile → 3 lines menu → Settings → Account → Switch to Professional Account → Creator → Category: "Education" or "Kids & Family". Unlocks analytics, scheduling, and insights for free.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t22')" id="row-t22">
+        <div class="cb" id="cb-t22"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Upload your logo as Instagram profile picture</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Tap profile photo circle → "Change profile photo" → upload logo PNG. Make sure it looks good cropped into a circle — if it looks clipped, adjust in Canva first.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t23')" id="row-t23">
+        <div class="cb" id="cb-t23"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add your Instagram bio</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Profile → Edit profile → Bio → paste your short 150-character bio. It should answer: who you are, who it is for, and what makes you special.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t24')" id="row-t24">
+        <div class="cb" id="cb-t24"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add your YouTube channel link to Instagram bio</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Edit profile → Links → Add external link → paste your YouTube channel URL. Label it "Watch our stories on YouTube". This drives YouTube subscribers from Instagram.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t25')" id="row-t25">
+        <div class="cb" id="cb-t25"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create 3 Story Highlight cover images in Canva</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-canva">Canva</span></div>
+          <div class="task-note">Canva → New design → Instagram Story (1080×1920px). Design 3 covers using brand colours: "Our Stories", "New Episodes", "For Parents". Export each. On Instagram tap + under Highlights on your profile to create them.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t26')" id="row-t26">
+        <div class="cb" id="cb-t26"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Sign up for Later and connect your Instagram</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Go to later.com → Sign up free with your channel Gmail → Connect Instagram account → follow permissions prompts. You will use Later to batch-schedule a full week of posts every Sunday.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t27')" id="row-t27">
+        <div class="cb" id="cb-t27"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create your first 3 Instagram posts before going public</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-canva">Canva</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Create: (1) Welcome post introducing your channel and characters. (2) "What we're about" carousel — 4 slides on your channel values. (3) Character introduction post — show and name your 3 main characters. Ask Claude to write captions. Schedule in Later for launch Days 1, 3 and 5.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase ph4">
+    <div class="phase-header" onclick="togglePhase('ph4')">
+      <div class="phase-dot"></div>
+      <div class="phase-name">Phase 4 — Pre-launch content preparation</div>
+      <span class="phase-badge" id="ph4-badge">0 / 8</span>
+      <span class="phase-arrow" id="ph4-arrow">▼</span>
+    </div>
+    <div class="tasks" id="ph4-tasks">
+
+      <div class="task" onclick="toggleTask(this,'t28')" id="row-t28">
+        <div class="cb" id="cb-t28"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Write your first 3 story scripts using Claude</div>
+          <div class="task-tags"><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Ask Claude: "Write a complete 10-minute animated kids story script. Theme: honesty. 3 characters: [names]. Include scene descriptions, warm narrator lines, dialogue, and a clear moral at the end." Repeat for: kindness, friendship.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t29')" id="row-t29">
+        <div class="cb" id="cb-t29"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Create voiceovers for all 3 scripts in ElevenLabs</div>
+          <div class="task-tags"><span class="tag tag-free">Free tier</span></div>
+          <div class="task-note">Go to elevenlabs.io → Sign up free → Text to Speech → paste narrator lines → choose a warm voice (try "Matilda" or "Dorothy") → set speed 0.85× → Download MP3. Do this for all 3 scripts.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t30')" id="row-t30">
+        <div class="cb" id="cb-t30"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Generate background music for each story in Suno AI</div>
+          <div class="task-tags"><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Go to suno.ai → Create → Prompt: "Gentle children's bedtime background music, soft piano, warm, no lyrics, calm storytelling mood, 3 minutes." Generate a slightly different version for each of your 3 stories.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t31')" id="row-t31">
+        <div class="cb" id="cb-t31"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Build and export all 3 animations</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span></div>
+          <div class="task-note">Use Vyond (paid) or Canva animation + Kling AI clips (free). Combine scenes, import voiceover MP3, add music. Export each as MP4 at 1080p. Label clearly: Story1_Honesty.mp4, Story2_Kindness.mp4, Story3_Friendship.mp4.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t32')" id="row-t32">
+        <div class="cb" id="cb-t32"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Edit all 3 videos in CapCut — subtitles + title/moral cards</div>
+          <div class="task-tags"><span class="tag tag-free">Free</span></div>
+          <div class="task-note">Import each video → Auto Caption → set font large, rounded, child-friendly white or yellow → add 5-second branded intro card → add 10-second moral card at the end (big text: "Today's lesson: Always tell the truth") → export 1080p.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t33')" id="row-t33">
+        <div class="cb" id="cb-t33"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Design a thumbnail for each video in Canva</div>
+          <div class="task-tags"><span class="tag tag-canva">Canva</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Canva → YouTube Thumbnail (1280×720px). Show your main character with a big expression, bold text max 6 words, bright solid background. Ask Claude: "Give me 5 thumbnail text options for a kids story about [moral]." Export each as JPG.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t34')" id="row-t34">
+        <div class="cb" id="cb-t34"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Write title, description and tags for each video</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">Ask Claude: "Write a YouTube title, 200-word description and 15 keyword tags for a kids animated story about [topic]. Use keywords parents search like 'moral stories for kids', 'animated bedtime stories'." Check title strength in VidIQ before uploading.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t35')" id="row-t35">
+        <div class="cb" id="cb-t35"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Prepare 10 Instagram posts in Canva and schedule in Later</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span><span class="tag tag-canva">Canva</span></div>
+          <div class="task-note">Create: 3 Reels (30-sec clips from your videos), 3 "Moral of the Week" carousel posts, 2 character posts, 2 quote cards. Ask Claude to write all 10 captions and hashtag sets. Upload and schedule all in Later across your first 2 weeks.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase ph5">
+    <div class="phase-header" onclick="togglePhase('ph5')">
+      <div class="phase-dot"></div>
+      <div class="phase-name">Phase 5 — Launch day checklist</div>
+      <span class="phase-badge" id="ph5-badge">0 / 7</span>
+      <span class="phase-arrow" id="ph5-arrow">▼</span>
+    </div>
+    <div class="tasks" id="ph5-tasks">
+
+      <div class="task" onclick="toggleTask(this,'t36')" id="row-t36">
+        <div class="cb" id="cb-t36"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Upload all 3 videos to YouTube on the same day</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">YouTube Studio → Upload. For each: add title, paste description, add tags, select playlist, upload thumbnail, set audience "Made for kids", set visibility Public. Space uploads 1 hour apart so YouTube processes each before the next.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t37')" id="row-t37">
+        <div class="cb" id="cb-t37"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add end screens to all 3 videos</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">In each video edit → End screen → Add element → Video (point to one of your other 2 videos) → Add element → Subscribe button. Set end screen to last 20 seconds. This keeps viewers watching and converts them to subscribers.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t38')" id="row-t38">
+        <div class="cb" id="cb-t38"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Add mid-video cards to each video</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span></div>
+          <div class="task-note">Video edit → Cards → Add a Video card at 50% through the video pointing to another video. Add to all 3 videos. This nudges viewers to explore more of your content while still watching.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t39')" id="row-t39">
+        <div class="cb" id="cb-t39"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Pin a welcome comment on each YouTube video</div>
+          <div class="task-tags"><span class="tag tag-yt">YouTube</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">After uploading, go to comments → write a warm welcome comment as the channel → pin it to the top. Ask Claude: "Write 3 pinned comment options for a kids moral story channel video welcoming parents and asking what their child thought."</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t40')" id="row-t40">
+        <div class="cb" id="cb-t40"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Post your first Instagram Reel on launch day</div>
+          <div class="task-tags"><span class="tag tag-ig">Instagram</span></div>
+          <div class="task-note">Post a 30-second Reel showing the most touching moment from your first video. Caption: "Our very first story is LIVE on YouTube! [story name] — a tale about honesty your little one will love. Link in bio to watch the full video!"</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t41')" id="row-t41">
+        <div class="cb" id="cb-t41"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Personally share your channel with 10 parent friends</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span></div>
+          <div class="task-note">Send a personal message (not a mass blast) to 10 people you know with young children. Tell them honestly what you made and why. Ask if their child would watch it and for honest feedback. Your first 10 real subscribers build your comment section.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+      <div class="task" onclick="toggleTask(this,'t42')" id="row-t42">
+        <div class="cb" id="cb-t42"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="task-body">
+          <div class="task-text">Commit to replying to every comment within 24 hours — every day</div>
+          <div class="task-tags"><span class="tag tag-both">Both platforms</span><span class="tag tag-claude">Use Claude</span></div>
+          <div class="task-note">This is not optional. Paste comments into Claude: "Write warm, personal-sounding replies to these comments from parents on a kids moral story channel. Be friendly and ask a follow-up question in each reply." Takes 15–20 minutes daily. Do this forever.</div>
+          <div class="expand-note">Tap to expand tip ↓</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="saved-toast" id="toast">Progress saved</div>
+
+<script>
+var TOTAL = 42;
+var phaseTotals = {ph1:8, ph2:10, ph3:9, ph4:8, ph5:7};
+var state = {};
+
+function loadState(){
+  try { state = JSON.parse(localStorage.getItem('kcl_state') || '{}'); } catch(e){ state={}; }
+  Object.keys(state).forEach(function(id){
+    if(state[id]){
+      var cb = document.getElementById('cb-'+id);
+      var row = document.getElementById('row-'+id);
+      if(cb){ cb.classList.add('on'); }
+      if(row){ row.classList.add('done'); }
+    }
+  });
+  updateStats();
+}
+
+function saveState(){
+  try { localStorage.setItem('kcl_state', JSON.stringify(state)); } catch(e){}
+  showToast();
+}
+
+function showToast(){
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+
+function toggleTask(row, id){
+  var cb = document.getElementById('cb-'+id);
+  var isOn = cb.classList.contains('on');
+  cb.classList.toggle('on', !isOn);
+  row.classList.toggle('done', !isOn);
+  state[id] = !isOn;
+  saveState();
+  updateStats();
+}
+
+function updateStats(){
+  var done = 0;
+  for(var k in state){ if(state[k]) done++; }
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('left-count').textContent = TOTAL - done;
+  var pct = Math.round(done/TOTAL*100);
+  document.getElementById('pct-count').textContent = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = done+' of '+TOTAL+' tasks complete';
+
+  ['ph1','ph2','ph3','ph4','ph5'].forEach(function(ph){
+    var section = document.getElementById(ph+'-tasks');
+    var tasks = section.querySelectorAll('.task');
+    var checked = section.querySelectorAll('.cb.on').length;
+    document.getElementById(ph+'-badge').textContent = checked+' / '+phaseTotals[ph];
+  });
+}
+
+function togglePhase(ph){
+  var tasks = document.getElementById(ph+'-tasks');
+  var arrow = document.getElementById(ph+'-arrow');
+  var isOpen = tasks.style.display !== 'none';
+  tasks.style.display = isOpen ? 'none' : 'flex';
+  arrow.classList.toggle('closed', isOpen);
+}
+
+function resetAll(){
+  if(!confirm('Reset all checkmarks? This cannot be undone.')) return;
+  state = {};
+  document.querySelectorAll('.cb').forEach(function(cb){ cb.classList.remove('on'); });
+  document.querySelectorAll('.task').forEach(function(r){ r.classList.remove('done'); });
+  saveState();
+  updateStats();
+}
+
+// Expand/collapse tips on click
+document.querySelectorAll('.task').forEach(function(task){
+  task.addEventListener('click', function(e){
+    if(e.target.closest('.cb')) return;
+    var note = task.querySelector('.task-note');
+    var hint = task.querySelector('.expand-note');
+    var open = note.style.display === 'block';
+    note.style.display = open ? 'none' : 'block';
+    if(hint) hint.style.display = open ? 'block' : 'none';
+  });
+});
+
+loadState();
+</script>
+</body>
+</html>
